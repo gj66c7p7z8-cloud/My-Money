@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyMoney">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MyMoney Shop</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#17251f;--muted:#68776f;--line:#e1e9e4;--green:#16845a;--red:#c34d4d;--nav:#102a24}
+:root[data-theme="dark"]{--bg:#101815;--card:#1b2621;--ink:#edf5ef;--muted:#a5b3aa;--line:#304038;--green:#55c58d;--red:#ff8585;--nav:#0b1712}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
+header{background:var(--nav);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:3}
+.head{display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:800}.sub{font-size:12px;opacity:.75;margin-top:3px}
+main{max-width:700px;margin:auto;padding:16px}.screen{display:none}.screen.active{display:block}
+h2{font-size:19px;margin:8px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+.metric small{color:var(--muted);display:block;font-size:12px}.metric strong{display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted)}
+button,.btn{border:0;border-radius:12px;padding:12px 14px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--bg);color:var(--ink);border:1px solid var(--line)}button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:7px 5px;min-width:0;flex:1;font-size:11px}nav button.active{color:var(--green)}
+nav span{display:block;font-size:19px;margin-bottom:2px}
+form{display:grid;gap:10px}label{font-size:12px;color:var(--muted);font-weight:650}input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;margin-top:5px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row b{display:block}.row small{color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:20px}
+.pill{font-size:11px;border-radius:30px;padding:4px 8px;background:var(--bg);color:var(--muted)}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">MyMoney</div><div class="sub">SHOP MANAGEMENT · MMK</div></div><button class="secondary" id="themeBtn">☾ / ☀</button></div></header>
+<main>
+<section id="home" class="screen active">
+<h2>Shop overview</h2>
+<div class="grid">
+<div class="card metric"><small>Today's sales</small><strong id="todaySales">0 Ks</strong></div>
+<div class="card metric"><small>Today's expenses</small><strong id="todayExpenses">0 Ks</strong></div>
+<div class="card metric"><small>Gross profit today</small><strong class="green" id="todayProfit">0 Ks</strong></div>
+<div class="card metric"><small>Products in stock</small><strong id="stockCount">0</strong></div>
+</div>
+<div class="card"><b>Quick actions</b><div class="actions" style="margin-top:12px"><button onclick="show('sales')">＋ Add sale</button><button class="secondary" onclick="show('expenses')">＋ Expense</button><button class="secondary" onclick="show('stock')">＋ Product</button></div></div>
+<div class="card"><b>Recent activity</b><div id="recent"></div></div>
+</section>
+<section id="sales" class="screen">
+<h2>Record a sale</h2><div class="card"><form id="saleForm">
+<label>Product<select id="saleProduct" required></select></label>
+<label>Quantity<input id="saleQty" type="number" min="1" step="1" value="1" required></label>
+<label>Selling price per unit (Ks)<input id="salePrice" type="number" min="0" step="1" required></label>
+<button>Save sale</button></form></div>
+<div class="card"><b>Sales history</b><div id="salesList"></div></div>
+</section>
+<section id="expenses" class="screen">
+<h2>Shop expenses</h2><div class="card"><form id="expenseForm">
+<label>Description<input id="expenseName" placeholder="e.g. Electricity bill" required></label>
+<label>Amount (Ks)<input id="expenseAmount" type="number" min="1" step="1" required></label>
+<button>Save expense</button></form></div>
+<div class="card"><b>Expense history</b><div id="expensesList"></div></div>
+</section>
+<section id="stock" class="screen">
+<h2>Stock management</h2><div class="card"><form id="productForm">
+<label>Product name<input id="productName" placeholder="e.g. Coffee" required></label>
+<label>Cost price per unit (Ks)<input id="costPrice" type="number" min="0" step="1" required></label>
+<label>Selling price per unit (Ks)<input id="sellPrice" type="number" min="0" step="1" required></label>
+<label>Starting quantity<input id="productQty" type="number" min="0" step="1" required></label>
+<button>Add product</button></form></div>
+<div class="card"><b>Products</b><div id="productsList"></div></div>
+</section>
+<section id="reports" class="screen">
+<h2>Reports & backup</h2><div class="grid">
+<div class="card metric"><small>All-time sales</small><strong id="allSales">0 Ks</strong></div>
+<div class="card metric"><small>All-time expenses</small><strong id="allExpenses">0 Ks</strong></div>
+<div class="card metric"><small>Gross profit</small><strong class="green" id="allProfit">0 Ks</strong></div>
+<div class="card metric"><small>Net after expenses</small><strong id="netProfit">0 Ks</strong></div>
+</div>
+<div class="card"><b>Data backup</b><p class="note">Export a JSON backup to keep a copy of your shop records. Store it somewhere safe.</p><div class="actions"><button onclick="backup()">Export backup</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button></div><input id="restoreFile" type="file" accept="application/json" hidden></div>
+<div class="card"><b>Privacy</b><p class="note">Your records are saved in this browser on this iPhone. Clearing Safari website data may erase them. Export backups regularly. This first version does not sync to other devices.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-screen="home" onclick="show('home')"><span>⌂</span>Home</button>
+<button data-screen="sales" onclick="show('sales')"><span>＋</span>Sales</button>
+<button data-screen="expenses" onclick="show('expenses')"><span>↘</span>Expenses</button>
+<button data-screen="stock" onclick="show('stock')"><span>▦</span>Stock</button>
+<button data-screen="reports" onclick="show('reports')"><span>▤</span>Reports</button>
+</nav>
+<script>
+const KEY='mymoney-shop-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[],"expenses":[]}');
+const money=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(n||0))+' Ks';
+const today=()=>new Date().toLocaleDateString();
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
+const el=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));render()}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sum(a,k){return a.reduce((t,x)=>t+Number(x[k]||0),0)}
+function render(){
+ const ts=data.sales.filter(x=>x.date===today()),te=data.expenses.filter(x=>x.date===today());
+ const daySales=sum(ts,'total'),dayCost=sum(ts,'cost'),dayExp=sum(te,'amount');
+ el('todaySales').textContent=money(daySales);el('todayExpenses').textContent=money(dayExp);el('todayProfit').textContent=money(daySales-dayCost);el('stockCount').textContent=data.products.reduce((n,p)=>n+Number(p.qty),0);
+ const allS=sum(data.sales,'total'),allC=sum(data.sales,'cost'),allE=sum(data.expenses,'amount');
+ el('allSales').textContent=money(allS);el('allExpenses').textContent=money(allE);el('allProfit').textContent=money(allS-allC);el('netProfit').textContent=money(allS-allC-allE);
+ const options=data.products.map(p=>`<option value="${p.id}">${safe(p.name)} (stock: ${p.qty})</option>`).join('');
+ el('saleProduct').innerHTML=options||'<option value="">Add a product first</option>';
+ el('salePrice').value=data.products[0]?.sell||'';
+ el('productsList').innerHTML=data.products.map(p=>`<div class="row"><div><b>${safe(p.name)}</b><small>Cost ${money(p.cost)} · Sell ${money(p.sell)}</small></div><div><b>${p.qty} units</b><button class="secondary" onclick="adjustStock('${p.id}')">± Stock</button></div></div>`).join('')||'<div class="empty">No products yet.</div>';
+ el('salesList').innerHTML=[...data.sales].reverse().slice(0,30).map(x=>`<div class="row"><div><b>${safe(x.name)} × ${x.qty}</b><small>${x.date}</small></div><b>${money(x.total)}</b></div>`).join('')||'<div class="empty">No sales recorded.</div>';
+ el('expensesList').innerHTML=[...data.expenses].reverse().slice(0,30).map(x=>`<div class="row"><div><b>${safe(x.name)}</b><small>${x.date}</small></div><b class="red">${money(x.amount)}</b></div>`).join('')||'<div class="empty">No expenses recorded.</div>';
+ const activity=[...data.sales.map(x=>({...x,kind:'Sale',amount:x.total})),...data.expenses.map(x=>({...x,kind:'Expense'}))].reverse().slice(0,5);
+ el('recent').innerHTML=activity.map(x=>`<div class="row"><div><b>${safe(x.kind)} · ${safe(x.name)}</b><small>${x.date}</small></div><b>${money(x.amount)}</b></div>`).join('')||'<div class="empty">Your activity will appear here.</div>';
+}
+el('productForm').addEventListener('submit',e=>{e.preventDefault();data.products.push({id:crypto.randomUUID(),name:el('productName').value.trim(),cost:+el('costPrice').value,sell:+el('sellPrice').value,qty:+el('productQty').value});e.target.reset();save()});
+el('saleProduct').addEventListener('change',()=>{const p=data.products.find(x=>x.id===el('saleProduct').value);if(p)el('salePrice').value=p.sell});
+el('saleForm').addEventListener('submit',e=>{e.preventDefault();const p=data.products.find(x=>x.id===el('saleProduct').value),q=+el('saleQty').value,price=+el('salePrice').value;if(!p)return alert('Add a product first.');if(q>p.qty)return alert('Not enough stock.');p.qty-=q;data.sales.push({name:p.name,qty:q,price,total:q*price,cost:q*p.cost,date:today()});e.target.reset();save()});
+el('expenseForm').addEventListener('submit',e=>{e.preventDefault();data.expenses.push({name:el('expenseName').value.trim(),amount:+el('expenseAmount').value,date:today()});e.target.reset();save()});
+function adjustStock(id){const p=data.products.find(x=>x.id===id);const v=prompt('Enter stock adjustment (use a negative number to reduce stock):','1');if(v===null||!Number.isInteger(+v)||p.qty+(+v)<0)return;p.qty+=+v;save()}
+function backup(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mymoney-backup.json';a.click();URL.revokeObjectURL(a.href)}
+el('restoreFile').addEventListener('change',async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products)||!Array.isArray(d.sales)||!Array.isArray(d.expenses))throw Error();if(confirm('Replace current shop data with this backup?')){data=d;save()}}catch{alert('That backup file is not valid.')}e.target.value=''});
+el('themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('mymoney-theme',dark?'dark':'light')};
+document.documentElement.dataset.theme=localStorage.getItem('mymoney-theme')||'light';
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
